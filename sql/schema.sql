@@ -1,4 +1,3 @@
--- データベース作成（すでに作成済みの場合は適宜調整してください）
 CREATE DATABASE IF NOT EXISTS game_shop
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
@@ -62,8 +61,8 @@ CREATE TABLE trade_logs (
     total_price INT NOT NULL COMMENT '合計金額',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_request_id (request_id),
-    CONSTRAINT fk_tl_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_tl_item FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+    CONSTRAINT fk_tl_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_tl_item FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='売買履歴ログ';
 
 -- ==========================================

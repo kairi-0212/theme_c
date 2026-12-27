@@ -142,13 +142,36 @@ try {
         'total_price' => $totalPrice,
         'remain_gold' => $newGold
     ]);
+} catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    // MySQLのエラーコード 1062（一意制約違反：request_id重複）をキャッチ
+    if (isset($e->errorInfo[1]) && $e->errorInfo[1] === 1062) {
+        $stmt = $pdo->prepare('SELECT id, user_id, item_id, quantity, total_price FROM trade_logs WHERE request_id = :request_id');
+        $stmt->execute([':request_id' => $requestId]);
+        $existingLog = $stmt->fetch();
+        sendJson(200, [
+            'status' => 'ok',
+            'duplicated' => true,
+            'message' => 'すでに処理済みのリクエストです。',
+            'trade_log' => $existingLog
+        ]);
+    }
+    error_log($e->getMessage());
+    sendJson(500, [
+        'status' => 'error',
+        'error_code' => 'INTERNAL_SERVER_ERROR',
+        'message' => '処理中にエラーが発生しました。'
+    ]);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    error_log($e->getMessage());
     sendJson(500, [
         'status' => 'error',
         'error_code' => 'INTERNAL_SERVER_ERROR',
-        'message' => '購入処理中にエラーが発生しました。'
+        'message' => '処理中にエラーが発生しました。'
     ]);
 }

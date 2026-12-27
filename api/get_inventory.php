@@ -58,10 +58,15 @@ try {
         'inventory' => $items
     ]);
 } catch (Throwable $e) {
-    // 内部エラー詳細はクライアントに返さない
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log($e->getMessage());
+
     sendJson(500, [
         'status' => 'error',
         'error_code' => 'INTERNAL_SERVER_ERROR',
-        'message' => 'サーバー内部でエラーが発生しました。'
+        'message' => '処理中にエラーが発生しました。'
     ]);
 }
